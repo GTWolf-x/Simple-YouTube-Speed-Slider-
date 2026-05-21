@@ -1,0 +1,111 @@
+/* Reset and Base Styles */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    width: 280px;
+    background-color: #0f0f0f;
+    /* Deep YouTube Dark */
+    color: #ffffff;
+    font-family: 'Roboto', sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+.container {
+    padding: 20px;
+}
+
+/* --- Header Section --- */
+.header {
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.logo-area {
+    display: flex;
+    justify-content: center;
+    align-items: baseline;
+    gap: 8px;
+}
+
+h1 {
+    font-size: 20px;
+    font-weight: 700;
+    /* The Signature Gradient Text */
+    background: linear-gradient(45deg, #ff0000, #d400ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 4px;
+}
+
+.version {
+    font-size: 10px;
+    color: #888;
+    background: #222;
+    padding: 2px 5px;
+    border-radius: 4px;
+}
+
+.subtitle {
+    font-size: 12px;
+    color: #aaa;
+}
+
+/* --- Divider --- */
+.divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #333, transparent);
+    margin: 15px 0;
+}
+
+/* --- Controls List --- */
+.controls-section h2 {
+    font-size: 11px;
+    text-transform: uppercase;
+    color: #666;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+}
+
+.control-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #1a1a1a;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    border-radius: 6px;
+    border: 1px solid #2a2a2a;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.control-row:hover {
+    transform: translateX(2px);
+    border-color: #444;
+}
+
+.label {
+    font-size: 13px;
+    font-weight: 500;
+    color: #eee;
+}
+
+.value {
+    font-size: 12px;
+    color: #aaa;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+
+/* --- Footer --- */
+.footer {
+    text-align: center;
+    font-size: 10px;
+    color: #444;
+    margin-top: 15px;
+    font-style: italic;
+}
