@@ -7,8 +7,9 @@ const CONFIG = {
     default: 1.00
 };
 
-// State variable to track if the user is interacting with the control
+// State variables to track if the user is interacting with the control
 let isDraggingOrClicking = false;
+let isHoveringContainer = false;
 
 // Helper to update the visual gradient fill
 function updateSliderFill(sliderElement) {
@@ -25,21 +26,27 @@ function triggerClickAnimation(element) {
 }
 
 // NEW FUNCTION: Simulates a mouse move on the main player to prevent the HUD from hiding.
+let fakeMoveToggle = false;
 function simulatePlayerActivity() {
     const player = document.querySelector('.html5-video-player');
     if (player) {
+        fakeMoveToggle = !fakeMoveToggle;
+        const clientX = fakeMoveToggle ? 100 : 101;
+        const clientY = fakeMoveToggle ? 100 : 101;
         // Dispatch a synthetic mousemove event to reset YouTube's internal activity timer
         player.dispatchEvent(new MouseEvent('mousemove', {
             bubbles: true,
             cancelable: true,
-            view: window
+            view: window,
+            clientX: clientX,
+            clientY: clientY
         }));
     }
 }
 
 // Continuous loop to keep the HUD visible while the user is interacting
 setInterval(() => {
-    if (isDraggingOrClicking) {
+    if (isDraggingOrClicking || isHoveringContainer) {
         simulatePlayerActivity();
     }
 }, 500); // Send activity signal every 500ms
@@ -83,6 +90,16 @@ function createSpeedController() {
     // Stop tracking when mouse is released anywhere on the document
     document.addEventListener('mouseup', () => {
         isDraggingOrClicking = false;
+    });
+
+    // Hover Tracking to prevent Autohide
+    container.addEventListener('mouseenter', () => {
+        isHoveringContainer = true;
+        simulatePlayerActivity();
+    });
+
+    container.addEventListener('mouseleave', () => {
+        isHoveringContainer = false;
     });
 
     // --- Core Speed Updater ---
@@ -129,7 +146,7 @@ function createSpeedController() {
 
         let currentSpeed = parseFloat(video.playbackRate);
 
-        if (e.deltaY < 0) {
+        if (e.deltaY > 0) {
             currentSpeed += CONFIG.scrollStep;
         } else {
             currentSpeed -= CONFIG.scrollStep;
