@@ -82,10 +82,9 @@
 }
 
 .yt-speed-tooltip {
-    position: absolute;
-    bottom: 100%;
-    left: 0;
-    transform: translateX(-50%) translateY(-8px);
+    position: fixed;
+    z-index: 70;
+    transform: translate(-50%, calc(-100% - 10px));
     background: rgba(20, 20, 24, 0.9);
     color: #fff;
     font-family: "Roboto", sans-serif;

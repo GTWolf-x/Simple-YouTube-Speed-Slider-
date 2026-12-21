@@ -94,9 +94,10 @@ function applySpeed(newSpeed) {
 function showTooltip(clientX) {
     if (!ui) return;
     const speed = speedFromClientX(ui.slider, clientX);
-    const containerRect = ui.container.getBoundingClientRect();
+    const sliderRect = ui.slider.getBoundingClientRect();
     ui.tooltip.innerText = speed.toFixed(2) + 'x';
-    ui.tooltip.style.left = (clientX - containerRect.left) + 'px';
+    ui.tooltip.style.left = clientX + 'px';
+    ui.tooltip.style.top = sliderRect.top + 'px';
     ui.tooltip.classList.add('visible');
 }
 
@@ -119,7 +120,8 @@ function handleWheel(e) {
     wheelTimer = setTimeout(() => { isDraggingOrClicking = false; }, 150);
 
     // Firefox reports line-based deltas; convert them to pixels roughly.
-    const delta = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+    // Negated so scrolling up (or swiping down) speeds up, and scrolling down slows down.
+    const delta = (e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY) * -1;
 
     let steps;
     if (Math.abs(delta) >= CONFIG.mouseWheelMinDelta) {
@@ -158,10 +160,15 @@ function buildControls(rightControls) {
     const tooltip = document.createElement('div');
     tooltip.className = 'yt-speed-tooltip';
 
-    container.appendChild(tooltip);
     container.appendChild(slider);
     container.appendChild(display);
     rightControls.prepend(container);
+
+    // The tooltip lives on the player, not in the control bar, because the control bar
+    // clips anything that sticks out above it. The player is also the element that shows in fullscreen.
+    document.querySelectorAll('.yt-speed-tooltip').forEach((node) => node.remove());
+    const player = document.querySelector('.html5-video-player') || rightControls;
+    player.appendChild(tooltip);
 
     ui = { container, slider, display, tooltip };
     updateSliderFill(slider);
