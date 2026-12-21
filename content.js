@@ -1,9 +1,13 @@
 // YouTube Speedmaster - content script
 // Adds a playback speed slider to the YouTube player controls.
 
+// Defaults. min and max can be changed in the popup (saved with chrome.storage.sync).
+const DEFAULT_SETTINGS = { minSpeed: 0.10, maxSpeed: 3.00, reverseScroll: false };
+
 const CONFIG = {
-    min: 0.10,
-    max: 3.00,
+    min: DEFAULT_SETTINGS.minSpeed,
+    max: DEFAULT_SETTINGS.maxSpeed,
+    reverseScroll: DEFAULT_SETTINGS.reverseScroll,
     step: 0.05,
     scrollStep: 0.05,
     default: 1.00,
@@ -137,8 +141,9 @@ function handleWheel(e) {
     wheelTimer = setTimeout(() => { isDraggingOrClicking = false; }, 150);
 
     // Firefox reports line-based deltas; convert them to pixels roughly.
-    // Negated so scrolling up (or swiping down) speeds up, and scrolling down slows down.
-    const delta = (e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY) * -1;
+    // Default: scrolling up (or swiping down) speeds up. Reverse setting flips it.
+    const direction = CONFIG.reverseScroll ? 1 : -1;
+    const delta = direction * (e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY);
 
     let steps;
     if (Math.abs(delta) >= CONFIG.mouseWheelMinDelta) {
@@ -277,6 +282,37 @@ function ensureControls() {
 
 // ---------- startup ----------
 
+// ---------- settings (saved by the popup) ----------
+
+function clampNumber(value, low, high, fallback) {
+    const n = parseFloat(value);
+    if (Number.isNaN(n)) return fallback;
+    return Math.min(Math.max(n, low), high);
+}
+
+function applySettings(settings) {
+    // Keep 1.00x inside the range so the midpoint of the bar is always 1.00x.
+    CONFIG.min = clampNumber(settings.minSpeed, 0.05, 0.95, DEFAULT_SETTINGS.minSpeed);
+    CONFIG.max = clampNumber(settings.maxSpeed, 1.05, 4.00, DEFAULT_SETTINGS.maxSpeed);
+    CONFIG.reverseScroll = !!settings.reverseScroll;
+
+    const video = getVideo();
+    if (ui && video) syncUi(video.playbackRate);
+}
+
+function loadSettings() {
+    if (typeof chrome === 'undefined' || !chrome.storage) return;
+    chrome.storage.sync.get(DEFAULT_SETTINGS, applySettings);
+    chrome.storage.onChanged.addListener((changes, area) => {
+        if (area !== 'sync') return;
+        const next = {};
+        for (const key of Object.keys(DEFAULT_SETTINGS)) {
+            next[key] = changes[key] ? changes[key].newValue : CONFIG[key === 'minSpeed' ? 'min' : key === 'maxSpeed' ? 'max' : key];
+        }
+        applySettings(next);
+    });
+}
+
 // Single global listeners (not re-added on every build)
 document.addEventListener('mouseup', () => {
     isDraggingOrClicking = false;
@@ -298,3 +334,4 @@ setInterval(() => {
 
 setInterval(ensureControls, 1000);
 ensureControls();
+loadSettings();

@@ -1,85 +1,82 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>YouTube Speedmaster</title>
     <link rel="stylesheet" href="popup.css">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
-
 <body>
-    <div class="container">
-        <div class="header">
-            <div class="logo-area">
-                <div class="logo-glow"></div>
-                <h1>Speedmaster</h1>
-                <span class="version">v2.1</span>
-            </div>
-            <p class="subtitle">Ultimate Playback Control</p>
+    <header class="app-header">
+        <svg class="logo" viewBox="0 0 28 20" aria-hidden="true">
+            <rect width="28" height="20" rx="5" fill="#ff0033"></rect>
+            <path d="M11 6 L18 10 L11 14 Z" fill="#ffffff"></path>
+        </svg>
+        <div class="titles">
+            <h1>YouTube Speedmaster</h1>
+            <p class="version">Version 2.2</p>
         </div>
+    </header>
 
-        <div class="divider"></div>
+    <section class="card">
+        <h2 class="card-title">Speed range</h2>
+        <label class="row">
+            <span class="row-text">
+                <span class="row-label">Minimum speed</span>
+            </span>
+            <select id="minSpeed" class="select" aria-label="Minimum speed"></select>
+        </label>
+        <label class="row">
+            <span class="row-text">
+                <span class="row-label">Maximum speed</span>
+            </span>
+            <select id="maxSpeed" class="select" aria-label="Maximum speed"></select>
+        </label>
+    </section>
 
-        <div class="controls-section">
-            <div class="card-group">
-                <div class="card-title">
-                    <span class="icon">🖱️</span> Desktop Mouse Controls
-                </div>
-                <div class="control-row">
-                    <span class="label">Left Click</span>
-                    <span class="value badge-reset">Reset to 1.0x</span>
-                </div>
-                <div class="control-row">
-                    <span class="label">Right Click</span>
-                    <span class="value badge-up">+0.05x Speed</span>
-                </div>
-                <div class="control-row">
-                    <span class="label">Middle Click</span>
-                    <span class="value badge-down">-0.05x Speed</span>
-                </div>
-            </div>
+    <section class="card">
+        <h2 class="card-title">Scrolling</h2>
+        <label class="row">
+            <span class="row-text">
+                <span class="row-label">Reverse scroll direction</span>
+                <span class="row-hint" id="directionHint"></span>
+            </span>
+            <span class="switch">
+                <input type="checkbox" id="reverseScroll" aria-label="Reverse scroll direction">
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+            </span>
+        </label>
+    </section>
 
-            <div class="card-group">
-                <div class="card-title">
-                    <span class="icon">💻</span> Laptop Trackpad Controls
-                </div>
-                <div class="control-row">
-                    <span class="label">Scroll Up / Swipe Down</span>
-                    <span class="value badge-up">+0.05x Speed</span>
-                </div>
-                <div class="control-row">
-                    <span class="label">Scroll Down / Swipe Up</span>
-                    <span class="value badge-down">-0.05x Speed</span>
-                </div>
-            </div>
-
-            <div class="card-group">
-                <div class="card-title">
-                    <span class="icon">🎛️</span> General Controls
-                </div>
-                <div class="control-row">
-                    <span class="label">Drag Slider</span>
-                    <span class="value">Precise Control</span>
-                </div>
-                <div class="control-row">
-                    <span class="label">Hover Slider</span>
-                    <span class="value">Preview Speed</span>
-                </div>
-                <div class="control-row">
-                    <span class="label">Click Slider</span>
-                    <span class="value">Jump To Speed</span>
-                </div>
-            </div>
+    <section class="card">
+        <h2 class="card-title">Controls</h2>
+        <div class="row">
+            <span class="row-text"><span class="row-label">Hover slider</span></span>
+            <span class="badge">Preview speed</span>
         </div>
-
-        <div class="divider"></div>
-
-        <div class="footer">
-            Designed for efficiency
+        <div class="row">
+            <span class="row-text"><span class="row-label">Click slider</span></span>
+            <span class="badge">Jump to speed</span>
         </div>
-    </div>
+        <div class="row">
+            <span class="row-text"><span class="row-label">Left click speed</span></span>
+            <span class="badge">Reset to 1.00x</span>
+        </div>
+        <div class="row">
+            <span class="row-text"><span class="row-label">Right click speed</span></span>
+            <span class="badge">+0.05x</span>
+        </div>
+        <div class="row">
+            <span class="row-text"><span class="row-label">Middle click speed</span></span>
+            <span class="badge">-0.05x</span>
+        </div>
+    </section>
+
+    <footer class="app-footer">
+        <button id="reset" class="text-button" type="button">Reset to defaults</button>
+        <span id="status" class="status" role="status" aria-live="polite"></span>
+    </footer>
+
+    <script src="popup.js"></script>
 </body>
-
 </html>
