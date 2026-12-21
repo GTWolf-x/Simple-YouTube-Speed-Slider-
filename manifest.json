@@ -1,8 +1,8 @@
 {
     "manifest_version": 3,
     "name": "YouTube Speedmaster",
-    "version": "2.0",
-    "description": "Control YouTube playback speed with a slider and scroll wheel.",
+    "version": "2.1",
+    "description": "Control YouTube playback speed with a slider, mouse wheel or trackpad, with hover preview.",
     "permissions": [
         "activeTab"
     ],

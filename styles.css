@@ -76,3 +76,29 @@
     border: none;
     cursor: pointer;
 }
+/* --- Hover preview tooltip --- */
+.yt-speed-container {
+    position: relative;
+}
+
+.yt-speed-tooltip {
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    transform: translateX(-50%) translateY(-8px);
+    background: rgba(20, 20, 24, 0.9);
+    color: #fff;
+    font-family: "Roboto", sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 3px 7px;
+    border-radius: 4px;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+
+.yt-speed-tooltip.visible {
+    opacity: 1;
+}
