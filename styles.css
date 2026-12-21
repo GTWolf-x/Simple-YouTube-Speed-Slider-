@@ -76,28 +76,7 @@
     border: none;
     cursor: pointer;
 }
-/* --- Hover preview tooltip --- */
-.yt-speed-container {
-    position: relative;
-}
-
-.yt-speed-tooltip {
-    position: fixed;
-    z-index: 70;
-    transform: translate(-50%, calc(-100% - 10px));
-    background: rgba(20, 20, 24, 0.9);
-    color: #fff;
-    font-family: "Roboto", sans-serif;
-    font-size: 12px;
-    font-weight: 500;
-    padding: 3px 7px;
-    border-radius: 4px;
-    white-space: nowrap;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.15s ease;
-}
-
-.yt-speed-tooltip.visible {
-    opacity: 1;
+/* --- Hover preview: the number next to the slider shows the speed under the cursor --- */
+.yt-speed-display.previewing {
+    color: #d96bff;
 }

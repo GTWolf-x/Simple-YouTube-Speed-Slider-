@@ -18,7 +18,9 @@ let fakeMoveToggle = false;
 let wheelTimer = null;
 let trackpadAccumulator = 0;
 let boundVideo = null;
-let ui = null; // { container, slider, display, tooltip } once the controls exist
+let pointerDownOnSlider = false;
+let lastPointerX = 0;
+let ui = null; // { container, slider, display } once the controls exist
 
 // ---------- helpers ----------
 
@@ -89,20 +91,20 @@ function applySpeed(newSpeed) {
     simulatePlayerActivity();
 }
 
-// ---------- tooltip (speed preview under the cursor) ----------
+// ---------- hover preview (the number next to the slider shows the speed under the cursor) ----------
 
-function showTooltip(clientX) {
+function showPreview(clientX) {
     if (!ui) return;
     const speed = speedFromClientX(ui.slider, clientX);
-    const sliderRect = ui.slider.getBoundingClientRect();
-    ui.tooltip.innerText = speed.toFixed(2) + 'x';
-    ui.tooltip.style.left = clientX + 'px';
-    ui.tooltip.style.top = sliderRect.top + 'px';
-    ui.tooltip.classList.add('visible');
+    ui.display.innerText = speed.toFixed(2) + 'x';
+    ui.display.classList.add('previewing');
 }
 
-function hideTooltip() {
-    if (ui) ui.tooltip.classList.remove('visible');
+function hidePreview() {
+    if (!ui) return;
+    ui.display.classList.remove('previewing');
+    const video = getVideo();
+    ui.display.innerText = (video ? video.playbackRate : CONFIG.default).toFixed(2) + 'x';
 }
 
 // ---------- trackpad / mouse wheel ----------
@@ -157,20 +159,11 @@ function buildControls(rightControls) {
     display.className = 'yt-speed-display';
     display.innerText = CONFIG.default.toFixed(2) + 'x';
 
-    const tooltip = document.createElement('div');
-    tooltip.className = 'yt-speed-tooltip';
-
     container.appendChild(slider);
     container.appendChild(display);
     rightControls.prepend(container);
 
-    // The tooltip lives on the player, not in the control bar, because the control bar
-    // clips anything that sticks out above it. The player is also the element that shows in fullscreen.
-    document.querySelectorAll('.yt-speed-tooltip').forEach((node) => node.remove());
-    const player = document.querySelector('.html5-video-player') || rightControls;
-    player.appendChild(tooltip);
-
-    ui = { container, slider, display, tooltip };
+    ui = { container, slider, display };
     updateSliderFill(slider);
 
     // Interaction tracking
@@ -181,18 +174,31 @@ function buildControls(rightControls) {
     });
     container.addEventListener('mouseleave', () => {
         isHoveringContainer = false;
-        hideTooltip();
+        hidePreview();
     });
 
     // Hover preview and click-to-jump
-    slider.addEventListener('mousemove', (e) => showTooltip(e.clientX));
-    slider.addEventListener('mouseleave', hideTooltip);
-    // Clicking the track makes Chrome move the thumb to that point and fire "input",
-    // so this one handler covers both clicking and dragging.
+    slider.addEventListener('mousemove', (e) => {
+        lastPointerX = e.clientX;
+        showPreview(e.clientX);
+    });
+    slider.addEventListener('mouseleave', () => {
+        // Keep showing the dragged value while the button is held down.
+        if (!pointerDownOnSlider) hidePreview();
+    });
+    slider.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        pointerDownOnSlider = true;
+        lastPointerX = e.clientX;
+    });
+    // Clicking or dragging fires "input". While the mouse is down we use the exact
+    // position under the cursor, so the speed always matches the number shown while hovering.
     slider.addEventListener('input', (e) => {
-        updateSliderFill(e.target);
-        display.innerText = parseFloat(e.target.value).toFixed(2) + 'x';
-        applySpeed(parseFloat(e.target.value));
+        const speed = pointerDownOnSlider
+            ? speedFromClientX(slider, lastPointerX)
+            : parseFloat(e.target.value);
+        applySpeed(speed);
+        if (pointerDownOnSlider) display.classList.add('previewing');
     });
 
     // Trackpad and mouse wheel
@@ -257,7 +263,17 @@ function ensureControls() {
 // ---------- startup ----------
 
 // Single global listeners (not re-added on every build)
-document.addEventListener('mouseup', () => { isDraggingOrClicking = false; });
+document.addEventListener('mouseup', () => {
+    isDraggingOrClicking = false;
+    if (pointerDownOnSlider) {
+        pointerDownOnSlider = false;
+        if (ui && !ui.slider.matches(':hover')) hidePreview();
+    }
+});
+document.addEventListener('mousemove', (e) => {
+    // Follow the cursor while dragging, even outside the slider.
+    if (pointerDownOnSlider) lastPointerX = e.clientX;
+});
 
 setInterval(() => {
     if (isDraggingOrClicking || isHoveringContainer) {
