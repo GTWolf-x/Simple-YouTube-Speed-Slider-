@@ -8,6 +8,7 @@ const CONFIG = {
     scrollStep: 0.05,
     default: 1.00,
     thumbWidth: 20,            // must match the thumb width in styles.css
+    sliderSteps: 1000,         // slider positions 0..1000; 500 is exactly 1.00x, so the middle of the bar is 1.00x
     trackpadPixelsPerStep: 20, // accumulated trackpad pixels needed for one 0.05x step
     mouseWheelMinDelta: 50     // a single wheel event this big is treated as one mouse notch
 };
@@ -36,8 +37,22 @@ function getVideo() {
     return document.querySelector('video');
 }
 
+// The slider is non-linear: 0.10x to 1.00x fills the left half, 1.00x to 3.00x fills the right half.
+// So 1.00x always sits in the middle of the bar. Speeds still land on 0.05 steps.
+const MID = CONFIG.sliderSteps / 2;
+
+function speedToPosition(speed) {
+    if (speed <= 1) return (speed - CONFIG.min) / (1 - CONFIG.min) * MID;
+    return MID + (speed - 1) / (CONFIG.max - 1) * MID;
+}
+
+function positionToSpeed(position) {
+    if (position <= MID) return CONFIG.min + (position / MID) * (1 - CONFIG.min);
+    return 1 + ((position - MID) / MID) * (CONFIG.max - 1);
+}
+
 function updateSliderFill(slider) {
-    const percentage = ((slider.value - CONFIG.min) / (CONFIG.max - CONFIG.min)) * 100;
+    const percentage = (slider.value / CONFIG.sliderSteps) * 100;
     slider.style.backgroundSize = `${percentage}% 100%`;
 }
 
@@ -52,7 +67,7 @@ function speedFromClientX(slider, clientX) {
     const rect = slider.getBoundingClientRect();
     const travel = rect.width - CONFIG.thumbWidth;
     const ratio = Math.min(Math.max((clientX - rect.left - CONFIG.thumbWidth / 2) / travel, 0), 1);
-    return clamp(roundToStep(CONFIG.min + ratio * (CONFIG.max - CONFIG.min)));
+    return clamp(roundToStep(positionToSpeed(ratio * CONFIG.sliderSteps)));
 }
 
 // ---------- keep YouTube's controls visible while the user is using the slider ----------
@@ -77,7 +92,7 @@ function simulatePlayerActivity() {
 
 function syncUi(rate) {
     if (!ui) return;
-    ui.slider.value = rate;
+    ui.slider.value = speedToPosition(rate);
     ui.display.innerText = rate.toFixed(2) + 'x';
     updateSliderFill(ui.slider);
 }
@@ -150,10 +165,10 @@ function buildControls(rightControls) {
     const slider = document.createElement('input');
     slider.type = 'range';
     slider.className = 'yt-speed-slider';
-    slider.min = CONFIG.min;
-    slider.max = CONFIG.max;
-    slider.step = CONFIG.step;
-    slider.value = CONFIG.default;
+    slider.min = 0;
+    slider.max = CONFIG.sliderSteps;
+    slider.step = 1;
+    slider.value = speedToPosition(CONFIG.default);
 
     const display = document.createElement('div');
     display.className = 'yt-speed-display';
@@ -196,7 +211,7 @@ function buildControls(rightControls) {
     slider.addEventListener('input', (e) => {
         const speed = pointerDownOnSlider
             ? speedFromClientX(slider, lastPointerX)
-            : parseFloat(e.target.value);
+            : roundToStep(positionToSpeed(parseFloat(e.target.value)));
         applySpeed(speed);
         if (pointerDownOnSlider) display.classList.add('previewing');
     });
@@ -250,7 +265,7 @@ function ensureControls() {
     if (video !== boundVideo) {
         boundVideo = video;
         video.addEventListener('ratechange', () => {
-            if (Math.abs(video.playbackRate - parseFloat(ui.slider.value)) > 0.001) {
+            if (Math.abs(video.playbackRate - positionToSpeed(parseFloat(ui.slider.value))) > 0.001) {
                 syncUi(video.playbackRate);
             }
         });

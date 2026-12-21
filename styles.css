@@ -78,5 +78,5 @@
 }
 /* --- Hover preview: the number next to the slider shows the speed under the cursor --- */
 .yt-speed-display.previewing {
-    color: #d96bff;
+    color: #ff0033; /* YouTube red; update here if YouTube changes it again */
 }
